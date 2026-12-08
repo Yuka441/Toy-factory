@@ -7,6 +7,6 @@ hand(cam,color,target){const g=new THREE.Group(),m=new THREE.MeshStandardMateria
 const arm=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,6),m),palm=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.08),m);
 for(let i=-1;i<2;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(.05,.14,.05),m);f.position.set(i*.07,.17,0);palm.add(f)}
 g.add(arm,palm);cam.parent.add(g);Snd.hand();
-const a=new THREE.Vector3(color===0x39a0ff?-.4:.4,-.35,-.6);cam.localToWorld(a);
-this.add(.6,k=>{const p=a.clone().lerp(target,Math.sin(k*Math.PI));palm.position.copy(p);palm.lookAt(a);
+const side=color===0x39a0ff?-1:1;
+this.add(.6,k=>{const a=cam.localToWorld(new THREE.Vector3(side*.36,-.27,-.65));const p=a.clone().lerp(target,Math.sin(k*Math.PI));palm.position.copy(p);palm.lookAt(a);
 arm.position.copy(a).add(p).multiplyScalar(.5);arm.scale.y=a.distanceTo(p)||.01;arm.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),p.clone().sub(a).normalize())},()=>g.parent.remove(g))}};

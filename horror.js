@@ -8,7 +8,7 @@ add(new THREE.BoxGeometry(.17,.06,.15),m,0,0,-.09);
 for(let i=0;i<4;i++)add(new THREE.BoxGeometry(.033,.04,.11),m,-.062+i*.041,.005,-.21).rotation.x=.25;
 add(new THREE.BoxGeometry(.04,.04,.1),m,-s*.11,0,-.1).rotation.y=s*.6;
 g.position.set(s*.36,-.27,-.6);g.rotation.set(.15,s*.12,0);camera.add(g);gloves[name]=g}
-const launch=Anim.hand;Anim.hand=function(cam,color,target){const g=gloves[color===0x39a0ff?'blue':'orange'];g.visible=false;setTimeout(()=>g.visible=true,600);launch.call(this,cam,color,target)};
+const launch=Anim.hand;Anim.hand=function(cam,color,target){const g=gloves[color===0x39a0ff?'blue':'orange'];const tip=g.children.filter(o=>o.position.z<0);tip.forEach(o=>o.visible=false);setTimeout(()=>tip.forEach(o=>o.visible=true),600);launch.call(this,cam,color,target)};
 // susto de perto
 const face=Monster.head.clone();face.position.set(0,-.05,-1.1);face.visible=false;camera.add(face);
 const veil=document.createElement('div');veil.style.cssText='position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 40px #000';document.body.insertBefore(veil,$('hud'));
