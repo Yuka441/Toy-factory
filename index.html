@@ -1,14 +1,15 @@
 <!DOCTYPE html><html lang="pt"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><title>Toy Factory: The Forgotten Toys</title><link rel="stylesheet" href="style.css?v=8"></head><body>
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Toy Factory: The Forgotten Toys</title><link rel="stylesheet" href="style.css?v=9"><link rel="stylesheet" href="menu.css?v=9"></head><body>
 <div id="hud" class="hide"><div id="goal"></div><div id="inv"></div><div id="msg"></div><div id="dot">+</div>
 <button id="bPause">II</button><div id="stick"><i></i></div>
 <button id="bUse">Agir</button><button id="bBlue">Mão azul</button><button id="bOrange">Mão laranja</button><button id="bRun">Correr</button></div>
 <div id="fade"></div><div id="cine" class="hide"><p></p><button id="bSkip">Saltar</button></div>
-<div id="menu" class="panel"><h1>Toy Factory<small>The Forgotten Toys</small></h1>
-<button id="bPlay">Play</button><button id="bCont">Continuar</button><button id="bHost">Criar sala online</button>
-<div><input id="code" maxlength="5" placeholder="Código"><button id="bJoin">Entrar na sala</button></div>
-<button id="bSet">Settings</button><button id="bCred">Credits</button><div id="net">Versão 8</div></div>
+<div id="menu" class="panel"><h1 class="sign" aria-label="Toy Factory"><div><b>T</b><b>O</b><b>Y</b></div><div><b>F</b><b>A</b><b>C</b><b>T</b><b class="loose">O</b><b>R</b><b>Y</b></div></h1><div id="sub">The Forgotten Toys</div>
+<button id="bPlay" disabled>Play</button><div class="row"><button id="bCont">Continuar</button><button id="bOnline">Jogar online</button></div>
+<div class="row"><button id="bSet">Settings</button><button id="bCred">Credits</button></div>
+<div id="load">A acordar os brinquedos...<i></i></div><div id="ver">Versão 9</div></div>
+<div id="online" class="panel hide"><button id="bHost">Criar sala online</button><div><input id="code" maxlength="5" placeholder="Código"> <button id="bJoin">Entrar na sala</button></div><div id="net"></div><button class="back">Voltar</button></div>
 <div id="settings" class="panel hide"><label>Volume<input id="vol" type="range" min="0" max="1" step=".1" value=".7"></label>
 <label>Sensibilidade<input id="sens" type="range" min="1" max="8" value="4"></label>
 <label>Sombras<input id="shad" type="checkbox"></label><button class="back">Voltar</button></div>
@@ -19,5 +20,5 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="sounds.js?v=8"></script><script src="animations.js?v=8"></script><script src="monsters.js?v=8"></script>
-<script src="cutscenes.js?v=8"></script><script src="game.js?v=8"></script><script src="extras.js?v=8"></script><script src="net.js?v=8"></script><script src="horror.js?v=8"></script><script src="v4.js?v=8"></script></body></html>
+<script src="sounds.js?v=9"></script><script src="animations.js?v=9"></script><script src="monsters.js?v=9"></script>
+<script src="cutscenes.js?v=9"></script><script src="game.js?v=9"></script><script src="extras.js?v=9"></script><script src="net.js?v=9"></script><script src="horror.js?v=9"></script><script src="v4.js?v=9"></script><script src="menu.js?v=9"></script></body></html>

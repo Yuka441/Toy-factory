@@ -68,9 +68,9 @@ else if(id==='core'){if(S.l1&&S.l2&&S.l3)act('end');else say('O gigante protege 
 else{Snd.door();act(id)}}
 for(const n of[1,2,3,4,5,6,7,8,9,'X',0]){const b=document.createElement('button');b.textContent=n;$('pad').lastElementChild.append(b);
 b.onclick=()=>{const o=$('pad').firstElementChild;if(n!=='X'){o.value+=n;Snd.pick();if(o.value.length<4)return;if(o.value==='4271')act('door2');else say('Código errado')}$('pad').classList.add('hide');if(mode==='pad')mode='play'}}
-const show=id=>['menu','settings','credits','pause'].forEach(p=>$(p).classList.toggle('hide',p!==id));
+const show=id=>['menu','settings','credits','pause','online'].forEach(p=>$(p).classList.toggle('hide',p!==id));
 function resume(){mode='play';show();$('hud').classList.remove('hide')}
-function toMenu(){mode='menu';Cine.stop();Monster.vanish();Net.close();show('menu');$('hud').classList.add('hide')}
+function toMenu(){mode='menu';Cine.stop();Monster.vanish();Net.close();show('menu');$('hud').classList.add('hide');Menu.sync()}
 function start(data,intro){Snd.init();Yellow.reset();Monster.vanish();S=fresh();checkpoint={x:20,z:48};World.boxes.forEach(b=>{b.position.y=3.5;b.rotation.z=0});
 mode='load';if(data){S={...fresh(),...data.S};checkpoint=data.checkpoint}World.doors['1'].position.y=S.door1?6:2;World.doors['2'].position.y=S.door2?6:2;
 Object.assign(pos,checkpoint);yaw=pitch=0;refresh();show();$('hud').classList.add('hide');if(intro){mode='cine';Cine.intro(resume)}else resume()}
@@ -91,14 +91,14 @@ let lx,ly;addEventListener('pointermove',e=>{if(e.pointerId===sid){const x=(e.cl
 if(e.pointerId===lid&&mode==='play'){const k=$('sens').value/1000;yaw-=(e.clientX-lx)*k;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-ly)*k));lx=e.clientX;ly=e.clientY}});
 const up=e=>{if(e.pointerId===sid){sid=null;move.x=move.y=0;$('stick').firstElementChild.style.translate='0 0'}if(e.pointerId===lid)lid=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyE')use();if(e.code==='KeyQ')use('blue');if(e.code==='KeyR')use('orange')});addEventListener('keyup',e=>keys[e.code]=0);
-function loop(now){requestAnimationFrame(loop);if(typeof Net==="undefined"||typeof V4==="undefined")return;const dt=Math.min(.05,(now-last)/1000||0);last=now;
+function loop(now){requestAnimationFrame(loop);if(typeof Net==="undefined"||typeof Menu==="undefined")return;const dt=Math.min(.05,(now-last)/1000||0);last=now;
 const online=Net.live();if(mode==='pause'&&!online)return renderer.render(scene,camera);t+=dt;Anim.update(dt);
 if(mode==='play'){let mx=move.x+(keys.KeyD||0)-(keys.KeyA||0),mz=move.y+(keys.KeyS||0)-(keys.KeyW||0);const l=Math.hypot(mx,mz);
 if(l>.1){const fast=run||keys.ShiftLeft,v=(fast?6:3.5)*dt/Math.max(1,l),dx=(mx*Math.cos(yaw)+mz*Math.sin(yaw))*v,dz=(mz*Math.cos(yaw)-mx*Math.sin(yaw))*v;
 if(!World.solid(pos.x+dx+Math.sign(dx)*.5,pos.z))pos.x+=dx;if(!World.solid(pos.x,pos.z+dz+Math.sign(dz)*.5))pos.z+=dz;
 const o=Math.sin(bob);bob+=dt*(fast?13:8);if(o>0&&Math.sin(bob)<=0)Snd.step()}}
 if(mode!=='cine'&&mode!=='dead'&&mode!=='menu'){camera.position.set(pos.x,1.7+Math.sin(bob)*.06,pos.z);camera.rotation.set(pitch,yaw,0)}
-if(mode==='menu'){camera.position.set(20,2,50);camera.rotation.set(0,Math.sin(t*.2)*.6,0)}
+if(mode==='menu')Menu.frame(dt,t);else Menu.light.intensity=0;
 if(S.door1&&mode!=='cine'&&mode!=='menu'){if(!Net.guest)Monster.ai(dt,[...(mode==='dead'?[]:[pos]),...Net.others()]);
 const m=Monster.mesh.position;if(mode==='play'&&Monster.active&&Math.hypot(m.x-pos.x,m.z-pos.z)<1.2)caught()}
 Monster.animate(t);Yellow.update(dt);Yellow.boss(dt,t);Horror.update(dt,t);V4.update(dt);Net.tick(dt);World.flicker-=dt;
