@@ -18,8 +18,8 @@ randomCell(){for(;;){const x=4*(1+Math.floor(Math.random()*9)),z=4*(5+Math.floor
 path(a,b){const key=(c,r)=>c+','+r,s=[Math.round(a.x/4),Math.round(a.z/4)],e=key(Math.round(b.x/4),Math.round(b.z/4)),q=[s],from={[key(...s)]:null};
 while(q.length){const[c,r]=q.shift();if(key(c,r)===e){const out=[];for(let n=[c,r];from[key(...n)];n=from[key(...n)])out.unshift({x:n[0]*4,z:n[1]*4});return out}
 for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=[c+i,r+j];if(key(...n)in from||n[1]<5||n[1]>9||this.solid(n[0]*4,n[1]*4))continue;from[key(...n)]=[c,r];q.push(n)}}return[]},
-build(){const wall=mat(0xffffff,{map:tex('#6b4a3a','#2c1d15')}),floor=mat(0xffffff,{map:tex('#4a4a44','#222'),roughness:.45,metalness:.3}),metal=mat(0x555a5e,{metalness:.7,roughness:.4});
-box(44,.2,56,floor,20,-.1,26);box(44,.2,52,mat(0x14110f),20,4.1,24);
+build(){const wall=mat(0xffffff,{map:tex('#6b4a3a','#2c1d15')}),floor=mat(0xffffff,{map:tex('#4a4a44','#222'),roughness:.45,metalness:.3}),metal=mat(0x555a5e,{metalness:.7,roughness:.4});this.mats={wall,floor};
+box(44,.2,56,floor,20,-.1,26);box(44,.2,36,mat(0x14110f),20,4.1,32);
 MAP.forEach((row,r)=>[...row].forEach((c,i)=>{if(c==='#')box(4,4,4,wall,i*4,2,r*4);if('12g'.includes(c))this.doors[c]=box(4,4,.5,metal,i*4,2,r*4)}));this.gate=this.doors.g;
 for(let i=0;i<40;i++){const toy=box(.4,.4+Math.random()*.4,.4,mat([0x8c2f2a,0x2f6b8c,0xc49a2c,0x4f7a3a][i%4]),i%2?3+Math.random()*.4:37,1+(i%3)*.8,43+Math.random()*6);toy.rotation.y=i}
 for(const x of[3,37])for(let y=.7;y<3;y+=.8)box(1.2,.08,8,metal,x,y,46);
@@ -35,13 +35,13 @@ for(const[x,z]of[[20,46],[8,36],[32,36],[20,24],[32,24],[20,8]]){const l=new THR
 this.torch=new THREE.SpotLight(0xfff0d0,1.1,24,.5,.6);this.torch.shadow.mapSize.set(512,512);camera.add(this.torch,this.torch.target);this.torch.target.position.set(0,0,-1);
 const v=[];for(let i=0;i<500;i++)v.push(Math.random()*40,Math.random()*4,Math.random()*52);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
 this.dust=new THREE.Points(g,new THREE.PointsMaterial({color:0xaa9977,size:.03}));scene.add(this.dust)}};
-const fresh=()=>({card:0,door1:0,note:0,energy:0,power:0,door2:0,end:0});
+const fresh=()=>({card:0,door1:0,note:0,energy:0,power:0,door2:0,l1:0,l2:0,l3:0,end:0});
 let S=fresh(),mode='menu',run=false,yaw=0,pitch=0,bob=0,t=0,last=0,msgT,checkpoint={x:20,z:48};const pos={x:20,z:48},keys={},move={x:0,y:0};
 World.build();Monster.build(scene);
 function say(s){$('msg').textContent=s;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',3500)}
-function refresh(){$('goal').textContent=!S.card?'Encontra o cartão amarelo na loja da receção':!S.door1?'Abre a porta de segurança':!S.power?'Leva energia da bateria laranja ao gerador':!S.door2?'Encontra o código e usa o teclado':'Vai até ao núcleo';
+function refresh(){$('goal').textContent=!S.card?'Encontra o cartão amarelo na loja da receção':!S.door1?'Abre a porta de segurança':!S.power?'Leva energia da bateria laranja ao gerador':!S.door2?'Encontra o código e usa o teclado':!(S.l1&&S.l2&&S.l3)?'Baixa as 3 alavancas ('+(S.l1+S.l2+S.l3)+'/3) e foge dos círculos vermelhos':'O gigante enfraqueceu. Ativa o núcleo';
 $('inv').textContent='Inventário: '+([S.card&&'cartão',S.note&&'nota 4271',S.energy&&!S.power&&'energia'].filter(Boolean).join(', ')||'vazio');
-World.items.card.visible=!S.card;World.items.gen.material.emissive.setHex(S.power?0x22aa44:0)}
+World.items.card.visible=!S.card;[1,2,3].forEach(i=>{const l=World.items['l'+i];if(l)l.rotation.x=S['l'+i]?2.6:0});World.items.gen.material.emissive.setHex(S.power?0x22aa44:0)}
 function setState(n){const old=S;S=n;Anim.door(World.doors['1'],!!S.door1);Anim.door(World.doors['2'],!!S.door2);refresh();
 if(S.door1&&!old.door1){checkpoint={x:20,z:36};save();if(mode==='play'){mode='cine';Cine.encounter(resume);Monster.wait=10}}
 if(S.power&&!old.power){checkpoint={x:20,z:24};say('Gerador ligado');save()}
@@ -61,17 +61,18 @@ else if(id==='note'){Snd.pick();act('note');say('Nota: "O código é 4271"')}
 else if(id==='source'){if(hand!=='orange')return say('Só a mão laranja transporta energia');act('energy');say('Mão carregada. Toca no gerador.')}
 else if(id==='gen'){if(hand==='orange'&&S.energy)act('power');else say('O gerador precisa de energia da mão laranja')}
 else if(id==='pad'){if(!S.power)return say('Sem eletricidade');mode='pad';$('pad').classList.remove('hide');$('pad').firstElementChild.value=''}
-else if(id==='core')act('end')}
+else if(id==='core'){if(S.l1&&S.l2&&S.l3)act('end');else say('O gigante protege o núcleo. Faltam alavancas.')}
+else{Snd.door();act(id)}}
 for(const n of[1,2,3,4,5,6,7,8,9,'X',0]){const b=document.createElement('button');b.textContent=n;$('pad').lastElementChild.append(b);
 b.onclick=()=>{const o=$('pad').firstElementChild;if(n!=='X'){o.value+=n;Snd.pick();if(o.value.length<4)return;if(o.value==='4271')act('door2');else say('Código errado')}$('pad').classList.add('hide');if(mode==='pad')mode='play'}}
 const show=id=>['menu','settings','credits','pause'].forEach(p=>$(p).classList.toggle('hide',p!==id));
 function resume(){mode='play';show();$('hud').classList.remove('hide')}
 function toMenu(){mode='menu';Cine.stop();Monster.vanish();Net.close();show('menu');$('hud').classList.add('hide')}
-function start(data,intro){Snd.init();Monster.vanish();S=fresh();checkpoint={x:20,z:48};World.boxes.forEach(b=>{b.position.y=3.5;b.rotation.z=0});
-mode='load';if(data){S=data.S;checkpoint=data.checkpoint}World.doors['1'].position.y=S.door1?6:2;World.doors['2'].position.y=S.door2?6:2;
+function start(data,intro){Snd.init();Yellow.reset();Monster.vanish();S=fresh();checkpoint={x:20,z:48};World.boxes.forEach(b=>{b.position.y=3.5;b.rotation.z=0});
+mode='load';if(data){S={...fresh(),...data.S};checkpoint=data.checkpoint}World.doors['1'].position.y=S.door1?6:2;World.doors['2'].position.y=S.door2?6:2;
 Object.assign(pos,checkpoint);yaw=pitch=0;refresh();show();$('hud').classList.add('hide');if(intro){mode='cine';Cine.intro(resume)}else resume()}
-function caught(){mode='dead';Snd.scare();const m=Monster.mesh.position;camera.lookAt(m.x,3,m.z);$('fade').style.opacity=1;
-setTimeout(()=>{if(mode!=='dead')return;Object.assign(pos,checkpoint);if(!Net.guest)Monster.vanish();$('fade').style.opacity=0;mode='play';say('Voltaste ao último checkpoint')},1500)}
+function caught(m=Monster.mesh.position){mode='dead';Snd.scare();camera.lookAt(m.x,3,m.z);$('fade').style.opacity=1;
+setTimeout(()=>{if(mode!=='dead')return;Object.assign(pos,checkpoint);Yellow.safe=3;if(Net.guest)Net.send({r:1});else{Monster.vanish();Yellow.reset()}$('fade').style.opacity=0;mode='play';say('Voltaste ao último checkpoint')},1500)}
 let back='menu';$('bPlay').onclick=()=>{Net.close();start(null,true)};
 $('bCont').onclick=()=>{Net.close();let d;try{d=JSON.parse(localStorage.getItem('toyfactory'))}catch(e){}if(d)start(d);else $('net').textContent='Ainda não há progresso gravado'};
 $('bSet').onclick=()=>{back='menu';show('settings')};$('bPSet').onclick=()=>{back='pause';show('settings')};$('bCred').onclick=()=>{back='menu';show('credits')};
@@ -87,7 +88,7 @@ let lx,ly;addEventListener('pointermove',e=>{if(e.pointerId===sid){const x=(e.cl
 if(e.pointerId===lid&&mode==='play'){const k=$('sens').value/1000;yaw-=(e.clientX-lx)*k;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-ly)*k));lx=e.clientX;ly=e.clientY}});
 const up=e=>{if(e.pointerId===sid){sid=null;move.x=move.y=0;$('stick').firstElementChild.style.translate='0 0'}if(e.pointerId===lid)lid=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyE')use();if(e.code==='KeyQ')use('blue');if(e.code==='KeyR')use('orange')});addEventListener('keyup',e=>keys[e.code]=0);
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;
+function loop(now){requestAnimationFrame(loop);if(typeof Net==="undefined")return;const dt=Math.min(.05,(now-last)/1000||0);last=now;
 const online=Net.live();if(mode==='pause'&&!online)return renderer.render(scene,camera);t+=dt;Anim.update(dt);
 if(mode==='play'){let mx=move.x+(keys.KeyD||0)-(keys.KeyA||0),mz=move.y+(keys.KeyS||0)-(keys.KeyW||0);const l=Math.hypot(mx,mz);
 if(l>.1){const fast=run||keys.ShiftLeft,v=(fast?6:3.5)*dt/Math.max(1,l),dx=(mx*Math.cos(yaw)+mz*Math.sin(yaw))*v,dz=(mz*Math.cos(yaw)-mx*Math.sin(yaw))*v;
@@ -97,7 +98,7 @@ if(mode!=='cine'&&mode!=='dead'&&mode!=='menu'){camera.position.set(pos.x,1.7+Ma
 if(mode==='menu'){camera.position.set(20,2,50);camera.rotation.set(0,Math.sin(t*.2)*.6,0)}
 if(S.door1&&mode!=='cine'&&mode!=='menu'){if(!Net.guest)Monster.ai(dt,[...(mode==='dead'?[]:[pos]),...Net.others()]);
 const m=Monster.mesh.position;if(mode==='play'&&Monster.active&&Math.hypot(m.x-pos.x,m.z-pos.z)<1.2)caught()}
-Monster.animate(t);Net.tick(dt);World.flicker-=dt;
+Monster.animate(t);Yellow.update(dt);Yellow.boss(dt,t);Net.tick(dt);World.flicker-=dt;
 World.lamps.forEach((l,i)=>l.intensity=(World.flicker>0||Monster.chase||i===3)&&Math.random()<.15?.1:.8);
 World.gears.forEach(g=>g.rotation.z+=S.power?dt:0);World.items.core.rotation.y+=dt;World.dust.position.y=Math.sin(t*.3)*.2;
 renderer.render(scene,camera)}requestAnimationFrame(loop);
