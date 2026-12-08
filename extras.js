@@ -16,6 +16,7 @@ box(44,.2,16,mat(0x0c0a09),20,8.1,6);
 const boss=Monster.mesh.clone();boss.scale.set(2,2,2);boss.position.set(20,0,3.6);boss.visible=true;
 boss.traverse(o=>{if(o.isMesh&&o.material.color.getHex()===0x3a2233)o.material=mat(0x6b1420,{roughness:.8})});scene.add(boss);
 [[2.3,8],[37.7,8],[2.3,13]].forEach(([x,z],i)=>World.items['l'+(i+1)]=box(.5,.9,.3,mat(0xcc2222,{emissive:0x550000}),x,1.8,z));
+const limbs=boss.children.slice(-4);
 const ring=new THREE.Mesh(new THREE.RingGeometry(1.8,2.3,24),new THREE.MeshBasicMaterial({color:0xff2200,side:THREE.DoubleSide}));
 ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
 // brinquedo amarelo: só se mexe quando ninguém olha
@@ -34,7 +35,7 @@ if(this.moving){const n=World.path(p,aim)[0]||aim,dx=n.x-p.x,dz=n.z-p.z,l=Math.h
 if(this.mixer&&this.moving)this.mixer.update(dt*1.6);
 if(on&&mode==='play'&&this.safe<0&&Math.hypot(p.x-pos.x,p.z-pos.z)<1.2)caught(p)};
 Yellow.boss=function(dt,t){boss.visible=!S.end;boss.rotation.z=Math.sin(t*1.5)*.05;
-boss.children.slice(-4).forEach((l,i)=>l.rotation.x=i<2?Math.sin(t*2+i*3)*.8-.4:0);
+limbs.forEach((l,i)=>l.rotation.x=i<2?Math.sin(t*2+i*3)*.8-.4:0);
 const fighting=S.door2&&!S.end&&mode!=='menu'&&mode!=='cine';if(!fighting){ring.visible=false;this.hit=0;return}
 boss.rotation.y=Math.atan2(pos.x-20,pos.z-3.6);
 if(!Net.guest&&(this.slam-=dt)<0){this.slam=3.5;const all=[pos,...Net.others()].filter(q=>q.z<14);if(all.length){const q=all[Math.floor(Math.random()*all.length)];this.strike(q.x,q.z);Net.send({k:[q.x,q.z]})}}
