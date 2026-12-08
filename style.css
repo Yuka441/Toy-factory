@@ -1,0 +1,19 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:#000;color:#e9e2d0;font:16px "American Typewriter",Georgia,serif;overflow:hidden;touch-action:none;position:fixed;inset:0}
+canvas{display:block}.hide{display:none!important}
+button,input{font:inherit;color:#e9e2d0;background:#2a2119cc;border:2px solid #8a6a3f;border-radius:6px;padding:8px 14px}
+input{width:110px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+.panel{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:#0a0807e6;overflow:auto;text-align:center}
+h1{font-size:34px;color:#d9a13b;text-shadow:3px 3px #5c1410}h1 small{display:block;font-size:16px;color:#e9e2d0}
+#goal,#inv{position:fixed;left:max(12px,env(safe-area-inset-left));top:8px;max-width:60%;font-size:14px;text-shadow:1px 1px 2px #000}#inv{top:30px;color:#d9a13b}
+#msg{position:fixed;top:56px;width:100%;text-align:center;text-shadow:1px 1px 3px #000}#dot{position:fixed;left:50%;top:50%;translate:-50% -50%}
+#hud button{position:fixed;right:max(14px,env(safe-area-inset-right));min-width:74px;min-height:52px}
+#bPause{top:8px;min-height:36px!important;min-width:44px!important}#bUse{bottom:20px}#bRun{bottom:82px}
+#hud #bBlue{right:120px;bottom:20px;border-color:#39a0ff}#hud #bOrange{right:120px;bottom:82px;border-color:#ff8a1f}
+#stick{position:fixed;left:max(30px,env(safe-area-inset-left));bottom:25px;width:110px;height:110px;border:2px solid #fff4;border-radius:50%}
+#stick i{position:absolute;left:33px;top:33px;width:40px;height:40px;border-radius:50%;background:#fff5}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s;z-index:3}
+#cine{position:fixed;inset:0;z-index:4;border-block:34px solid #000}#cine p{position:absolute;bottom:14px;width:100%;text-align:center;font-size:19px;text-shadow:0 0 6px #000}#bSkip{position:absolute;right:20px;top:6px}
+output{font-size:28px;height:34px;letter-spacing:8px}#pad div{display:grid;grid-template-columns:repeat(3,60px);gap:5px}#pad button{padding:5px}
+#rotate{display:none;position:fixed;inset:0;z-index:9;background:#000;place-items:center}
+@media(orientation:portrait){#rotate{display:grid}}
