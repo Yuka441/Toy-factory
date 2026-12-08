@@ -14,7 +14,7 @@ for(let z=19;z<52;z+=5)box(40,.25,.3,rust,20,3.9,z);
 for(let r=0;r<5;r++)[...MAP[r]].forEach((c,i)=>{if(c!=='.')box(4,4,4,wall,i*4,6,r*4)});
 box(44,.2,16,mat(0x0c0a09),20,8.1,6);
 const boss=Monster.mesh.clone();boss.scale.set(2,2,2);boss.position.set(20,0,3.6);boss.visible=true;
-boss.traverse(o=>{if(o.isMesh&&o.material.color.getHex()===0x1d4fbf)o.material=mat(0x6b1420,{roughness:.8})});scene.add(boss);
+boss.traverse(o=>{if(o.isMesh&&o.material.color.getHex()===0x3a2233)o.material=mat(0x6b1420,{roughness:.8})});scene.add(boss);
 [[2.3,8],[37.7,8],[2.3,13]].forEach(([x,z],i)=>World.items['l'+(i+1)]=box(.5,.9,.3,mat(0xcc2222,{emissive:0x550000}),x,1.8,z));
 const ring=new THREE.Mesh(new THREE.RingGeometry(1.8,2.3,24),new THREE.MeshBasicMaterial({color:0xff2200,side:THREE.DoubleSide}));
 ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
